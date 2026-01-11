@@ -1,267 +1,359 @@
-<div class="bg-slate-50 min-h-screen py-10 font-sans">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[70vh]">
+<main class="flex-grow font-sans text-neutral-800 bg-texture overflow-x-hidden">
 
-    <!-- BREADCRUMB -->
-    <nav class="flex mb-8 text-sm font-medium text-slate-500" aria-label="Breadcrumb">
-      <ol class="inline-flex items-center space-x-2">
-        <li>
-          <a href="<?= base_url() ?>" class="hover:text-indigo-600 transition-colors">Beranda</a>
-        </li>
-        <li><i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i></li>
-        <li>
-          <a href="<?= base_url('search?cat=' . ($product->category_slug ?? '')) ?>"
-            class="hover:text-indigo-600 transition-colors">
-            <?= $product->category_name ?? 'Katalog' ?>
-          </a>
-        </li>
-        <li><i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i></li>
-        <li class="text-slate-900 truncate max-w-[200px] sm:max-w-md" aria-current="page">
-          <?= $product->name ?>
-        </li>
-      </ol>
+  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-3 pointer-events-none"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10 min-h-[85vh]">
+
+    <nav
+      class="hidden md:flex mb-8 text-[10px] font-black text-neutral-400 uppercase tracking-[0.2em] items-center animate-fade-in">
+      <a href="<?= base_url() ?>"
+        class="hover:text-primary-600 transition-colors flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full shadow-sm border border-neutral-100">
+        <i data-lucide="home" class="w-3 h-3 text-primary-500"></i> Home
+      </a>
+      <i data-lucide="chevron-right" class="w-3 h-3 mx-2 text-neutral-300"></i>
+      <a href="<?= base_url('search?cat=' . ($product->category_slug ?? '')) ?>"
+        class="bg-white px-3 py-1.5 rounded-full shadow-sm border border-neutral-100 hover:text-primary-600 transition-colors">
+        <?= $product->category_name ?? 'Menu' ?>
+      </a>
+      <i data-lucide="chevron-right" class="w-3 h-3 mx-2 text-neutral-300"></i>
+      <span class="text-primary-600"><?= $product->name ?></span>
     </nav>
 
-    <!-- MAIN GRID -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
 
-      <!-- KOLOM KIRI: GAMBAR (Sticky) -->
-      <div class="lg:sticky lg:top-24 h-fit space-y-6"
-        x-data="{ activeImage: '<?= base_url('uploads/products/' . ($product->main_image ?? 'default.jpg')) ?>' }">
+      <div class="lg:col-span-7 space-y-6"
+        x-data="{ currentImage: '<?= base_url('uploads/products/' . ($product->main_image ?? 'default.jpg')) ?>' }">
 
-        <!-- Main Image Frame (FIXED SQUARE ASPECT RATIO) -->
-        <!-- 'aspect-square' memaksa kotak. 'relative' & 'absolute' memaksa gambar ikut frame, bukan sebaliknya. -->
         <div
-          class="aspect-square w-full bg-white rounded-3xl overflow-hidden shadow-lg border border-slate-100 relative group">
-          <img :src="activeImage" onerror="this.src='https://placehold.co/800x800/f1f5f9/94a3b8?text=No+Image'"
+          class="aspect-square w-full overflow-hidden bg-white rounded-[2rem] md:rounded-[3rem] border-4 border-white shadow-card relative group">
+          <img :src="currentImage" onerror="this.src='https://placehold.co/800x800/fff7ed/f97316?text=Crunchy'"
             alt="<?= $product->name ?>"
-            class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
-
-          <!-- Zoom Icon Hint -->
-          <div
-            class="absolute bottom-4 right-4 bg-white/80 backdrop-blur-sm p-2 rounded-full text-slate-600 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-            <i data-lucide="zoom-in" class="w-5 h-5"></i>
-          </div>
+            class="w-full h-full object-cover transition-transform duration-[1.5s] ease-in-out group-hover:scale-110">
 
           <?php if($product->stock < 1): ?>
-          <div class="absolute inset-0 bg-white/60 backdrop-blur-[2px] flex items-center justify-center z-20">
+          <div class="absolute inset-0 bg-neutral-900/60 backdrop-blur-sm flex items-center justify-center z-20">
             <span
-              class="bg-slate-900 text-white px-4 py-2 text-sm font-bold rounded-full uppercase tracking-wider shadow-xl">Stok
-              Habis</span>
+              class="bg-red-600 text-white px-8 py-3 text-xl font-black rounded-2xl uppercase tracking-[0.2em] shadow-2xl transform -rotate-6 border-4 border-white/20">
+              Stok Habis
+            </span>
           </div>
           <?php endif; ?>
         </div>
 
-        <!-- Thumbnails Gallery -->
-        <?php if (!empty($product->gallery)): ?>
-        <div class="flex gap-4 overflow-x-auto pb-2 custom-scrollbar snap-x">
-          <!-- Main Image Thumb -->
-          <button
-            @click="activeImage = '<?= base_url('uploads/products/' . ($product->main_image ?? 'default.jpg')) ?>'"
-            class="flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 transition-all snap-start relative"
-            :class="activeImage === '<?= base_url('uploads/products/' . ($product->main_image ?? 'default.jpg')) ?>' ? 'border-indigo-600 ring-2 ring-indigo-100' : 'border-transparent hover:border-indigo-300'">
-            <img src="<?= base_url('uploads/products/' . ($product->main_image ?? 'default.jpg')) ?>"
-              class="absolute inset-0 w-full h-full object-cover">
+        <?php if (!empty($product->gallery) || !empty($product->main_image)): ?>
+        <div class="flex gap-3 overflow-x-auto pb-2 no-scrollbar px-1 justify-start">
+          <button @click="currentImage = '<?= base_url('uploads/products/' . $product->main_image) ?>'"
+            class="flex-shrink-0 w-20 h-20 rounded-2xl overflow-hidden border-2 transition-all shadow-sm"
+            :class="currentImage === '<?= base_url('uploads/products/' . $product->main_image) ?>' ? 'border-primary-500 ring-2 ring-primary-100 scale-105' : 'border-white opacity-70 hover:opacity-100'">
+            <img src="<?= base_url('uploads/products/' . $product->main_image) ?>" class="w-full h-full object-cover">
           </button>
-
-          <!-- Gallery Loop -->
           <?php foreach($product->gallery as $img): ?>
-          <button @click="activeImage = '<?= base_url('uploads/products/' . $img->filename) ?>'"
-            class="flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 transition-all snap-start relative"
-            :class="activeImage === '<?= base_url('uploads/products/' . $img->filename) ?>' ? 'border-indigo-600 ring-2 ring-indigo-100' : 'border-transparent hover:border-indigo-300'">
-            <img src="<?= base_url('uploads/products/' . $img->filename) ?>"
-              class="absolute inset-0 w-full h-full object-cover">
+          <button @click="currentImage = '<?= base_url('uploads/products/' . $img->filename) ?>'"
+            class="flex-shrink-0 w-20 h-20 rounded-2xl overflow-hidden border-2 transition-all shadow-sm"
+            :class="currentImage === '<?= base_url('uploads/products/' . $img->filename) ?>' ? 'border-primary-500 ring-2 ring-primary-100 scale-105' : 'border-white opacity-70 hover:opacity-100'">
+            <img src="<?= base_url('uploads/products/' . $img->filename) ?>" class="w-full h-full object-cover">
           </button>
           <?php endforeach; ?>
         </div>
         <?php endif; ?>
-
-        <!-- Meta Info Kecil -->
-        <div class="flex items-center justify-between text-xs text-slate-400 px-2">
-          <span class="flex items-center gap-1">
-            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i> Garansi Original
-          </span>
-          <span class="flex items-center gap-1">
-            <i data-lucide="truck" class="w-4 h-4 text-indigo-500"></i> Pengiriman Cepat
-          </span>
-        </div>
       </div>
 
-      <!-- KOLOM KANAN: DETAIL & AKSI -->
-      <div class="flex flex-col h-full">
+      <div class="lg:col-span-5 flex flex-col pt-2 pb-24 lg:pb-0">
 
-        <!-- Kategori & Judul -->
-        <div class="mb-6 border-b border-slate-200 pb-6">
-          <div class="flex items-center gap-2 mb-3">
+        <div class="mb-8 border-b border-dashed border-neutral-200 pb-8">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
             <span
-              class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wide border border-indigo-100">
-              <?= $product->category_name ?? 'Umum' ?>
+              class="px-3 py-1 rounded-lg bg-primary-50 text-primary-700 text-[10px] font-black uppercase tracking-widest border border-primary-100">
+              <?= $product->category_name ?? 'Menu Favorit' ?>
             </span>
             <?php if($product->stock > 0): ?>
             <span
-              class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wide border border-emerald-100 flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Tersedia
+              class="flex items-center gap-1.5 text-[10px] font-black text-green-600 bg-green-50 px-2.5 py-1 rounded-lg border border-green-100 uppercase tracking-widest">
+              <span class="relative flex h-2 w-2">
+                <span
+                  class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+              </span>
+              Tersedia
             </span>
             <?php endif; ?>
           </div>
 
-          <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight mb-4">
+          <h1 class="font-display text-4xl md:text-5xl font-black text-neutral-900 leading-[1.1] mb-4 tracking-tight">
             <?= $product->name ?>
           </h1>
 
-          <div class="flex items-baseline gap-2">
-            <span class="text-4xl font-extrabold text-indigo-600 tracking-tight">
-              Rp <?= number_format($product->price, 0, ',', '.') ?>
+          <div class="flex items-baseline gap-1">
+            <span class="text-sm font-bold text-neutral-400 self-start mt-1">Rp</span>
+            <span class="text-4xl lg:text-5xl font-display font-black text-primary-600 tracking-tighter">
+              <?= number_format($product->price, 0, ',', '.') ?>
             </span>
           </div>
         </div>
 
-        <!-- Tabs: Deskripsi & Info -->
-        <div x-data="{ tab: 'desc' }" class="flex-grow">
-          <div class="flex space-x-8 border-b border-slate-200 mb-6">
-            <button @click="tab = 'desc'"
-              :class="tab === 'desc' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'"
-              class="pb-3 border-b-2 text-sm font-bold transition-colors">
-              Deskripsi Produk
+        <div x-data="{ activeTab: 'desc' }" class="mb-8 flex-1">
+          <div class="flex bg-neutral-100 p-1 rounded-xl mb-6 w-fit">
+            <button @click="activeTab = 'desc'"
+              :class="activeTab === 'desc' ? 'bg-white text-primary-700 shadow-sm' : 'text-neutral-500 hover:text-neutral-700'"
+              class="px-5 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-all">
+              Cerita Rasa
             </button>
-            <button @click="tab = 'info'"
-              :class="tab === 'info' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'"
-              class="pb-3 border-b-2 text-sm font-bold transition-colors">
-              Informasi Stok
+            <button @click="activeTab = 'info'"
+              :class="activeTab === 'info' ? 'bg-white text-primary-700 shadow-sm' : 'text-neutral-500 hover:text-neutral-700'"
+              class="px-5 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-all">
+              Info Porsi
             </button>
           </div>
 
-          <!-- Tab Content -->
-          <div class="min-h-[150px]">
-            <div x-show="tab === 'desc'" x-transition.opacity>
-              <div class="prose prose-slate prose-sm max-w-none text-slate-600 leading-relaxed">
-                <?= nl2br($product->description) ?>
-              </div>
+          <div class="relative min-h-[120px]">
+            <div x-show="activeTab === 'desc'" x-transition
+              class="prose prose-sm prose-neutral max-w-none text-neutral-600 font-medium leading-relaxed">
+              <?= nl2br($product->description) ?>
             </div>
-            <div x-show="tab === 'info'" x-cloak x-transition.opacity>
-              <div class="bg-slate-50 rounded-xl p-5 border border-slate-100 space-y-3">
-                <div class="flex justify-between items-center">
-                  <span class="text-sm font-medium text-slate-500">Sisa Stok</span>
-                  <span class="text-sm font-bold text-slate-900"><?= $product->stock ?> Unit</span>
-                </div>
-                <div class="flex justify-between items-center">
-                  <span class="text-sm font-medium text-slate-500">Terakhir Update</span>
-                  <span
-                    class="text-sm font-bold text-slate-900"><?= date('d M Y', strtotime($product->updated_at)) ?></span>
-                </div>
-                <div class="flex justify-between items-center">
-                  <span class="text-sm font-medium text-slate-500">Berat (Est.)</span>
-                  <span class="text-sm font-bold text-slate-900">1.000 gram</span>
-                </div>
+            <div x-show="activeTab === 'info'" x-transition x-cloak class="space-y-3">
+              <div class="flex justify-between p-3 bg-white border border-neutral-100 rounded-xl shadow-sm">
+                <span class="text-xs font-bold text-neutral-400 uppercase tracking-wider">Sisa Stok</span>
+                <span class="text-sm font-black text-neutral-900"><?= $product->stock ?> Pcs</span>
+              </div>
+              <div class="flex justify-between p-3 bg-white border border-neutral-100 rounded-xl shadow-sm">
+                <span class="text-xs font-bold text-neutral-400 uppercase tracking-wider">Estimasi Berat</span>
+                <span class="text-sm font-black text-neutral-900">200 Gram</span>
+              </div>
+              <div class="p-3 bg-amber-50 border border-amber-100 rounded-xl flex gap-3 items-start">
+                <i data-lucide="info" class="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0"></i>
+                <p class="text-xs font-bold text-amber-800 leading-relaxed">Dikemas dengan pouch aluminium foil premium
+                  untuk menjaga kerenyahan hingga 3 bulan.</p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- FORM PEMBELIAN (Sticky di Mobile) -->
-        <div class="mt-10 pt-6 border-t border-slate-200">
+        <div class="hidden lg:block">
           <?php if ($product->stock > 0): ?>
-
-          <?= form_open('cart/add', ['id' => 'cart-form']); ?>
+          <?= form_open('cart/add', ['id' => 'form-desktop-action', 'class' => 'space-y-4']); ?>
           <input type="hidden" name="id" value="<?= $product->id ?>">
           <input type="hidden" name="name" value="<?= $product->name ?>">
           <input type="hidden" name="price" value="<?= $product->price ?>">
-          <input type="hidden" name="redirect_to" id="redirect_to" value="cart">
+          <input type="hidden" name="redirect_to" id="desktop_redirect_to" value="checkout">
 
-          <div class="flex flex-col sm:flex-row gap-4 sm:items-end">
-
-            <!-- Qty Selector -->
-            <div class="w-full sm:w-auto">
-              <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Jumlah</label>
-              <div class="flex items-center border border-slate-300 rounded-xl h-12 w-full sm:w-36 bg-white">
-                <button type="button" onclick="updateQty(-1)"
-                  class="w-12 h-full flex items-center justify-center text-slate-500 hover:bg-slate-50 rounded-l-xl transition">
-                  <i data-lucide="minus" class="w-4 h-4"></i>
-                </button>
-                <input type="number" id="qty_input" name="qty" value="1" min="1" max="<?= $product->stock ?>"
-                  class="flex-1 h-full text-center border-none focus:ring-0 text-slate-900 font-bold p-0 bg-transparent appearance-none"
-                  readonly>
-                <button type="button" onclick="updateQty(1)"
-                  class="w-12 h-full flex items-center justify-center text-slate-500 hover:bg-slate-50 rounded-r-xl transition">
-                  <i data-lucide="plus" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
-
-            <!-- Action Buttons with Animation -->
-            <div class="flex-1 grid grid-cols-2 gap-3">
-              <!-- Tombol Keranjang -->
-              <button type="submit" onclick="handleAction(this, 'cart')"
-                class="flex items-center justify-center gap-2 h-12 px-6 rounded-xl border-2 border-indigo-600 text-indigo-600 font-bold hover:bg-indigo-50 transition-colors group">
-                <i data-lucide="shopping-cart" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
-                <span class="hidden sm:inline">Keranjang</span>
-                <span class="sm:hidden">+Keranjang</span>
+          <div class="flex items-center gap-4">
+            <div class="flex items-center border-2 border-neutral-200 rounded-2xl bg-white h-14 w-32 shadow-sm">
+              <button type="button" onclick="changeQty(-1)"
+                class="w-10 h-full flex items-center justify-center text-neutral-400 hover:text-primary-600 transition active:scale-90">
+                <i data-lucide="minus" class="w-4 h-4 stroke-[3]"></i>
               </button>
-
-              <!-- Tombol Beli -->
-              <button type="submit" onclick="handleAction(this, 'checkout')"
-                class="flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:-translate-y-0.5 transition-all">
-                <i data-lucide="zap" class="w-5 h-5"></i>
-                Beli Langsung
+              <input type="number" id="qty_desktop" name="qty" value="1" min="1" max="<?= $product->stock ?>"
+                class="w-full text-center font-black text-lg bg-transparent border-none focus:ring-0 p-0 text-neutral-800 appearance-none">
+              <button type="button" onclick="changeQty(1)"
+                class="w-10 h-full flex items-center justify-center text-neutral-400 hover:text-primary-600 transition active:scale-90">
+                <i data-lucide="plus" class="w-4 h-4 stroke-[3]"></i>
               </button>
             </div>
+
+            <button type="button" id="btn-desktop-cart"
+              class="h-14 w-14 flex items-center justify-center rounded-2xl border-2 border-neutral-200 text-neutral-500 hover:border-primary-500 hover:text-primary-600 hover:bg-primary-50 transition-all shadow-sm"
+              title="Masuk Keranjang">
+              <i data-lucide="shopping-basket" class="w-6 h-6"></i>
+            </button>
+
+            <button type="submit" onclick="document.getElementById('desktop_redirect_to').value = 'checkout';"
+              class="flex-1 h-14 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-500 hover:to-primary-600 text-white font-black rounded-2xl shadow-xl shadow-primary-200 transition-all hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2 text-sm uppercase tracking-widest">
+              Pesan Sekarang <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
           </div>
           <?= form_close(); ?>
-
           <?php else: ?>
-          <!-- Out of Stock State -->
-          <button disabled
-            class="w-full py-4 bg-slate-100 text-slate-400 font-bold rounded-xl border border-slate-200 cursor-not-allowed flex items-center justify-center gap-2">
-            <i data-lucide="slash" class="w-5 h-5"></i>
-            Stok Habis - Tidak dapat dipesan
-          </button>
+          <div
+            class="w-full py-4 bg-neutral-100 text-neutral-400 font-black rounded-2xl border border-neutral-200 text-center uppercase tracking-widest cursor-not-allowed">
+            Stok Sedang Kosong
+          </div>
           <?php endif; ?>
         </div>
 
       </div>
     </div>
+
+    <?php if (!empty($related_products)): ?>
+    <section class="mt-20 lg:mt-32 pt-10 border-t border-dashed border-neutral-200">
+      <div class="flex items-end justify-between mb-8">
+        <div>
+          <span class="text-primary-500 font-black uppercase tracking-widest text-[10px] mb-2 block">Jodohnya Ini</span>
+          <h2 class="font-display text-2xl md:text-3xl font-black text-neutral-900">Lengkapi Camilanmu</h2>
+        </div>
+        <a href="<?= base_url('search') ?>"
+          class="hidden sm:inline-flex items-center text-xs font-black uppercase tracking-widest text-neutral-400 hover:text-primary-600 transition">
+          Lihat Semua <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+        <?php foreach($related_products as $rp): ?>
+        <a href="<?= base_url('home/detail/' . $rp->slug) ?>"
+          class="group bg-white p-3 rounded-[2rem] border border-neutral-100 shadow-card hover:border-primary-200 transition-all duration-300">
+          <div class="aspect-square rounded-3xl overflow-hidden mb-3 bg-neutral-50 relative">
+            <img src="<?= base_url('uploads/products/' . ($rp->main_image ?? 'default.jpg')) ?>"
+              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+              onerror="this.src='https://placehold.co/300x300/fff7ed/f97316?text=Yummy'">
+          </div>
+          <div class="px-1">
+            <h3 class="font-bold text-sm text-neutral-900 line-clamp-1 group-hover:text-primary-600 transition-colors">
+              <?= $rp->name ?></h3>
+            <div class="flex justify-between items-center mt-1">
+              <span class="text-xs font-black text-primary-600">Rp <?= number_format($rp->price, 0, ',', '.') ?></span>
+              <div
+                class="w-6 h-6 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400 group-hover:bg-primary-600 group-hover:text-white transition-all">
+                <i data-lucide="plus" class="w-3 h-3 stroke-[3]"></i>
+              </div>
+            </div>
+          </div>
+        </a>
+        <?php endforeach; ?>
+      </div>
+    </section>
+    <?php endif; ?>
+
   </div>
-</div>
+
+  <div
+    class="fixed bottom-0 left-0 right-0 z-50 lg:hidden px-4 pb-4 pt-2 bg-gradient-to-t from-white via-white/95 to-transparent">
+    <div
+      class="bg-neutral-900/95 backdrop-blur-xl rounded-[2rem] p-3 shadow-2xl border border-white/10 ring-1 ring-black/5">
+      <?php if ($product->stock > 0): ?>
+      <?= form_open('cart/add', ['id' => 'form-mobile-action', 'class' => 'flex items-center gap-3']); ?>
+      <input type="hidden" name="id" value="<?= $product->id ?>">
+      <input type="hidden" name="name" value="<?= $product->name ?>">
+      <input type="hidden" name="price" value="<?= $product->price ?>">
+      <input type="hidden" name="redirect_to" id="mobile_redirect_to" value="checkout">
+
+      <div class="flex items-center bg-white/10 rounded-full px-1 border border-white/10 h-12">
+        <button type="button" onclick="changeQty(-1)"
+          class="w-10 h-full flex items-center justify-center text-neutral-400 hover:text-white active:scale-75 transition"><i
+            data-lucide="minus" class="w-4 h-4 stroke-[3]"></i></button>
+        <input type="number" id="qty_mobile" name="qty" value="1" min="1" max="<?= $product->stock ?>"
+          class="w-8 text-center bg-transparent border-none focus:ring-0 text-white font-black text-lg p-0 appearance-none">
+        <button type="button" onclick="changeQty(1)"
+          class="w-10 h-full flex items-center justify-center text-neutral-400 hover:text-white active:scale-75 transition"><i
+            data-lucide="plus" class="w-4 h-4 stroke-[3]"></i></button>
+      </div>
+
+      <button type="button" id="btn-mobile-cart"
+        class="h-12 w-14 flex items-center justify-center bg-white/10 rounded-full text-white hover:bg-white/20 active:scale-95 transition border border-white/10">
+        <i data-lucide="shopping-basket" class="w-6 h-6"></i>
+      </button>
+
+      <button type="submit" onclick="document.getElementById('mobile_redirect_to').value = 'checkout';"
+        class="flex-1 h-12 bg-primary-600 text-white rounded-full font-black text-xs uppercase tracking-widest shadow-lg shadow-primary-900/30 active:scale-95 transition flex items-center justify-center gap-2">
+        Pesan <i data-lucide="zap" class="w-4 h-4 fill-current"></i>
+      </button>
+      <?= form_close(); ?>
+      <?php else: ?>
+      <div class="w-full py-3 text-center text-neutral-500 font-black text-xs uppercase tracking-widest">
+        Stok Habis
+      </div>
+      <?php endif; ?>
+    </div>
+  </div>
+
+</main>
 
 <script>
-// Init Lucide Icons
-if (typeof lucide !== 'undefined') {
-  lucide.createIcons();
+// 1. Sync Quantity Inputs (Desktop & Mobile)
+function changeQty(delta) {
+  const ids = ['qty_desktop', 'qty_mobile'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      let val = parseInt(el.value) || 1;
+      let max = parseInt(el.getAttribute('max'));
+      let newVal = val + delta;
+      if (newVal < 1) newVal = 1;
+      if (newVal > max) newVal = max;
+      el.value = newVal;
+    }
+  });
 }
 
-// Logic Qty
-function updateQty(change) {
-  const input = document.getElementById('qty_input');
-  const max = parseInt(input.max);
-  let val = parseInt(input.value);
+// 2. AJAX Add to Cart Logic
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof lucide !== 'undefined') lucide.createIcons();
 
-  val += change;
-
-  if (val < 1) val = 1;
-  if (val > max) val = max;
-
-  input.value = val;
-}
-
-// ANIMASI TOMBOL KERANJANG & BELI
-function handleAction(btn, destination) {
-  // Set destinasi redirect di hidden input
-  document.getElementById('redirect_to').value = destination;
-
-  // Efek Visual pada Tombol
-  btn.style.pointerEvents = 'none'; // Cegah klik ganda
-  btn.style.opacity = '0.8';
-
-  // Simpan konten asli
-  const originalContent = btn.innerHTML;
-
-  // Ubah jadi spinner loading
-  btn.innerHTML = '<i data-lucide="loader" class="w-5 h-5 animate-spin"></i> Memproses...';
-
-  // Re-init icon loader
-  if (typeof lucide !== 'undefined') {
-    lucide.createIcons();
+  // Handle Desktop Cart Button
+  const btnDesktop = document.getElementById('btn-desktop-cart');
+  if (btnDesktop) {
+    btnDesktop.addEventListener('click', function(e) {
+      handleAjaxCart(e, 'form-desktop-action', btnDesktop, 'desktop_redirect_to');
+    });
   }
 
-  // Form akan submit otomatis karena type="submit"
+  // Handle Mobile Cart Button
+  const btnMobile = document.getElementById('btn-mobile-cart');
+  if (btnMobile) {
+    btnMobile.addEventListener('click', function(e) {
+      handleAjaxCart(e, 'form-mobile-action', btnMobile, 'mobile_redirect_to');
+    });
+  }
+});
+
+function handleAjaxCart(e, formId, btnElement, redirectInputId) {
+  e.preventDefault();
+  const form = document.getElementById(formId);
+  const redirectInput = document.getElementById(redirectInputId);
+
+  // Set redirect to 'cart' (stay on page / ajax mode) instead of checkout
+  redirectInput.value = 'cart';
+
+  const originalContent = btnElement.innerHTML;
+  btnElement.innerHTML = '<i data-lucide="loader" class="w-5 h-5 animate-spin"></i>';
+  btnElement.disabled = true;
+  lucide.createIcons();
+
+  const formData = new FormData(form);
+
+  fetch(form.action, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.status) {
+        showToast(data.message, 'success');
+        // Update badges (if any exist in navbar)
+        document.querySelectorAll('.cart-count-badge').forEach(b => b.innerText = data.total_items);
+      } else {
+        showToast('Gagal masuk keranjang', 'error');
+      }
+    })
+    .catch(() => showToast('Koneksi bermasalah', 'error'))
+    .finally(() => {
+      setTimeout(() => {
+        btnElement.disabled = false;
+        btnElement.innerHTML = originalContent;
+        lucide.createIcons();
+      }, 500);
+    });
+}
+
+// 3. Custom Toast Notification
+function showToast(message, type) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  const bgClass = type === 'success' ? 'bg-neutral-900' : 'bg-red-600';
+  const icon = type === 'success' ? 'check-circle' : 'alert-circle';
+
+  toast.className =
+    `pointer-events-auto flex items-center gap-3 px-5 py-3 rounded-xl ${bgClass} text-white shadow-2xl transition-all duration-500 translate-y-[-20px] opacity-0 font-bold text-xs uppercase tracking-wide border border-white/10`;
+  toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4"></i><span>${message}</span>`;
+
+  container.appendChild(toast);
+  lucide.createIcons();
+
+  requestAnimationFrame(() => toast.classList.remove('translate-y-[-20px]', 'opacity-0'));
+  setTimeout(() => {
+    toast.classList.add('translate-y-[-20px]', 'opacity-0');
+    setTimeout(() => toast.remove(), 500);
+  }, 2500);
 }
 </script>

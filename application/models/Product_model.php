@@ -15,6 +15,16 @@ class Product_model extends CI_Model {
         $this->db->where('products.is_active', 1);
     }
     
+    // --- FUNGSI BARU: Mengambil Produk Serupa ---
+    public function get_related_products($category_id, $current_product_id, $limit = 4) {
+        $this->_select_product_with_main_image();
+        $this->db->where('products.category_id', $category_id);
+        $this->db->where('products.id !=', $current_product_id); // Kecualikan produk yang sedang dilihat
+        $this->db->order_by('products.created_at', 'RANDOM'); // Ambil acak
+        $this->db->limit($limit);
+        return $this->db->get()->result();
+    }
+    
     // --- FUNGSI UNTUK ADMIN/INDEX LIST (Mengambil semua produk dengan gambar utama) ---
     public function get_products_with_main_image() {
         // Hanya untuk Admin Panel, termasuk produk yang tidak aktif (opsional, tergantung kebutuhan)

@@ -30,7 +30,7 @@ class Home extends CI_Controller {
         $this->_load_template('home/index', $data);
     }
     
-    // --- HALAMAN TENTANG KAMI (BARU) ---
+    // --- HALAMAN TENTANG KAMI ---
     public function about() {
         $settings = $this->db->get_where('web_settings', ['id' => 1])->row();
         $data['title'] = 'Tentang Kami - ' . $settings->store_name;
@@ -62,23 +62,20 @@ class Home extends CI_Controller {
         }
     }
     
-    public function detail($slug = null)
-{
-    if (!$slug) {
-        show_404();
-    }
+    // --- DETAIL PRODUK ---
+    public function detail($slug) {
+        $product = $this->Product_model->get_product_by_slug($slug);
 
-    $product = $this->Product_model->get_product_by_slug($slug);
-
-    if (!$product) {
-        show_404();
-    }
+        if (!$product) {
+            show_404();
+        }
         
-    $data['product'] = $product;
-    $data['title'] = $product->name . ' - ' . 
-        ($this->db->get_where('web_settings', ['id' => 1])->row()->store_name ?? 'TokoMVP');
+        $data['product'] = $product;
+        $data['title'] = $product->name . ' - ' . ($this->db->get_where('web_settings', ['id' => 1])->row()->store_name ?? 'TokoMVP');
+        
+        // --- FIX: Ambil Produk Serupa ---
+        $data['related_products'] = $this->Product_model->get_related_products($product->category_id, $product->id, 4);
 
-    $this->_load_template('product/detail', $data);
-}
-
+        $this->_load_template('product/detail', $data);
+    }
 }

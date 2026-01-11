@@ -14,26 +14,20 @@ class Cart extends CI_Controller {
         $cart_contents = $this->cart->contents();
         $final_items = [];
 
-        // Loop untuk mengambil detail gambar UTAMA setiap produk
         foreach ($cart_contents as $item) {
-            
-            // --- FIX: Ambil filename dari tabel product_galleries (is_main = 1) ---
+            // Ambil gambar utama
             $product_detail = $this->db->select('filename')
-                                       ->where('product_id', $item['id'])
-                                       ->where('is_main', 1)
-                                       ->limit(1)
-                                       ->get('product_galleries')
-                                       ->row();
-            // --- END FIX ---
+                                     ->where('product_id', $item['id'])
+                                     ->where('is_main', 1)
+                                     ->limit(1)
+                                     ->get('product_galleries')
+                                     ->row();
             
-            // Tambahkan data gambar ke item keranjang
             $item['image'] = $product_detail ? $product_detail->filename : 'default.jpg';
             $final_items[] = $item;
         }
 
         $data['cart_items'] = $final_items;
-        
-        // Ambil settings untuk layout
         $data['settings'] = $this->db->get_where('web_settings', ['id' => 1])->row();
         
         $this->load->view('layout/header', $data);
@@ -41,7 +35,7 @@ class Cart extends CI_Controller {
         $this->load->view('layout/footer', $data);
     }
 
-    // Proses tambah ke keranjang
+    // --- LOGIC TAMBAH KERANJANG (SUPPPORT AJAX) ---
     public function add() {
         $data = array(
             'id'      => $this->input->post('id'),
@@ -51,15 +45,33 @@ class Cart extends CI_Controller {
         );
         $redirect_to = $this->input->post('redirect_to');
 
+        // Masukkan ke keranjang
         $this->cart->insert($data);
         
-        // Jika user klik 'Beli Sekarang'
+        // 1. JIKA REQUEST DARI AJAX (Agar Mulus/Tanpa Reload)
+        if ($this->input->is_ajax_request()) {
+            echo json_encode([
+                'status' => true,
+                'message' => 'Produk berhasil masuk keranjang!',
+                'total_items' => $this->cart->total_items() // Untuk update badge cart di header
+            ]);
+            return; // Stop eksekusi agar tidak redirect
+        }
+
+        // 2. JIKA REQUEST BIASA (Fallback / Jika JS mati)
         if ($redirect_to == 'checkout') {
             redirect('checkout');
         } else {
-            // Jika user klik 'Tambah ke Keranjang'
             $this->session->set_flashdata('message', '<div class="fixed top-20 right-5 z-50 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2 animate-bounce"><i data-lucide="check-circle" class="w-5 h-5"></i> Produk ditambahkan!</div>');
-            redirect($_SERVER['HTTP_REFERER']); 
+            
+            // Redirect ke halaman sebelumnya (HTTP_REFERER)
+            // Jika tidak ada referer (langsung akses url), kembalikan ke home
+            $referer = $this->input->server('HTTP_REFERER');
+            if ($referer) {
+                redirect($referer);
+            } else {
+                redirect('home');
+            }
         }
     }
 
@@ -71,16 +83,21 @@ class Cart extends CI_Controller {
         );
 
         $this->cart->update($data);
+        
+        // Support AJAX Update juga (opsional, agar halaman cart tidak reload saat + / -)
+        if ($this->input->is_ajax_request()) {
+            echo json_encode(['status' => true, 'total' => $this->cart->format_number($this->cart->total())]);
+            return;
+        }
+
         redirect('cart');
     }
 
-    // Hapus 1 item
     public function remove($rowid) {
         $this->cart->remove($rowid);
         redirect('cart');
     }
 
-    // Hapus semua
     public function clear() {
         $this->cart->destroy();
         redirect('cart');

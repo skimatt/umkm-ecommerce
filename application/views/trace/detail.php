@@ -1,266 +1,244 @@
-<div class="bg-slate-50 min-h-screen py-10 font-sans">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[70vh]">
+<main
+  class="flex-grow bg-[#FFFCF8] font-sans text-neutral-800 selection:bg-primary-100 selection:text-primary-900 overflow-x-hidden">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 min-h-[80vh]">
 
-    <!-- 1. HEADER & NAVIGATION -->
-    <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
+    <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div class="relative">
         <a href="<?= base_url('trace') ?>"
-          class="inline-flex items-center text-sm font-medium text-slate-500 hover:text-indigo-600 transition-colors mb-2 group">
-          <div
-            class="mr-2 p-1 rounded-md bg-white border border-slate-200 group-hover:border-indigo-200 group-hover:bg-indigo-50 transition-all">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          </div>
-          Cari Pesanan Lain
+          class="inline-flex items-center text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 hover:text-primary-600 transition-colors mb-4 group">
+          <i data-lucide="chevron-left" class="w-4 h-4 mr-1 transition-transform group-hover:-translate-x-1"></i>
+          Cek Pesanan Lain
         </a>
-        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">
-          Lacak Pesanan <span class="font-mono text-indigo-600 ml-1">#<?= $order->order_number ?></span>
+        <h1 class="text-3xl md:text-5xl font-black text-neutral-900 tracking-tight leading-none">
+          Status <span class="text-primary-600 italic">Pesanan</span>
         </h1>
+        <div class="mt-2 flex items-center gap-3">
+          <span
+            class="bg-neutral-900 text-white font-mono text-sm px-4 py-1.5 rounded-xl shadow-lg border border-neutral-700">
+            #<?= $order->order_number ?>
+          </span>
+        </div>
       </div>
 
-      <!-- Action Button (Optional: Print/Help) -->
-      <button onclick="window.print()"
-        class="hidden sm:inline-flex items-center px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition shadow-sm">
-        <i data-lucide="printer" class="w-4 h-4 mr-2"></i> Cetak Bukti
-      </button>
+      <div class="flex gap-3">
+        <button onclick="window.print()"
+          class="flex-1 md:flex-none inline-flex items-center justify-center px-6 py-3 bg-white border-2 border-neutral-100 rounded-2xl text-[11px] font-black uppercase tracking-widest text-neutral-600 hover:border-primary-400 hover:text-primary-600 transition-all shadow-sm">
+          <i data-lucide="printer" class="w-4 h-4 mr-2"></i> Cetak Struk
+        </button>
+      </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
 
-      <!-- KOLOM KIRI: STATUS & TIMELINE (Utama) -->
-      <div class="lg:col-span-2 space-y-8">
+      <div class="lg:col-span-8 space-y-8">
 
-        <!-- CARD 1: STATUS SAAT INI -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 relative overflow-hidden">
-          <!-- Dekorasi Background -->
-          <div class="absolute top-0 right-0 w-32 h-32 bg-slate-50 rounded-bl-full -mr-8 -mt-8 z-0 pointer-events-none">
-          </div>
-
-          <h2 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 relative z-10">Status Terkini</h2>
+        <div
+          class="bg-white rounded-[2.5rem] shadow-card border border-neutral-100 p-8 md:p-10 relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-48 h-48 bg-primary-50 rounded-bl-[100px] -mr-16 -mt-16 opacity-50"></div>
 
           <?php 
-                        $status_data = [
-                            'pending'    => ['color' => 'bg-amber-50 text-amber-700 border-amber-100', 'icon' => 'clock', 'label' => 'Menunggu Pembayaran'],
-                            'confirmed'  => ['color' => 'bg-blue-50 text-blue-700 border-blue-100', 'icon' => 'check-circle-2', 'label' => 'Dikonfirmasi'],
-                            'processing' => ['color' => 'bg-indigo-50 text-indigo-700 border-indigo-100', 'icon' => 'package', 'label' => 'Sedang Diproses'],
-                            'shipped'    => ['color' => 'bg-purple-50 text-purple-700 border-purple-100', 'icon' => 'truck', 'label' => 'Dalam Pengiriman'],
-                            'completed'  => ['color' => 'bg-emerald-50 text-emerald-700 border-emerald-100', 'icon' => 'check-circle', 'label' => 'Selesai'],
-                            'cancelled'  => ['color' => 'bg-red-50 text-red-700 border-red-100', 'icon' => 'x-circle', 'label' => 'Dibatalkan'],
-                        ];
-                        $current_status = strtolower($order->status);
-                        $style = $status_data[$current_status] ?? $status_data['pending'];
-                    ?>
+            $status_data = [
+                'pending'    => ['color' => 'bg-amber-50 text-amber-700 border-amber-100', 'icon' => 'clock', 'label' => 'Menunggu Pembayaran'],
+                'confirmed'  => ['color' => 'bg-blue-50 text-blue-700 border-blue-100', 'icon' => 'verified', 'label' => 'Pembayaran Diterima'],
+                'processing' => ['color' => 'bg-primary-50 text-primary-700 border-primary-100', 'icon' => 'flame', 'label' => 'Sedang Digoreng'],
+                'shipped'    => ['color' => 'bg-purple-50 text-purple-700 border-purple-100', 'icon' => 'truck', 'label' => 'Dalam Perjalanan'],
+                'completed'  => ['color' => 'bg-leaf-50 text-leaf-700 border-leaf-100', 'icon' => 'package-check', 'label' => 'Sampai Tujuan'],
+                'cancelled'  => ['color' => 'bg-spicy-50 text-spicy-700 border-spicy-100', 'icon' => 'x-circle', 'label' => 'Dibatalkan'],
+            ];
+            $current_status = strtolower($order->status);
+            $style = $status_data[$current_status] ?? $status_data['pending'];
+          ?>
 
-          <div class="flex flex-col sm:flex-row sm:items-center gap-4 relative z-10">
-            <div class="inline-flex items-center px-4 py-3 rounded-xl border <?= $style['color'] ?>">
-              <i data-lucide="<?= $style['icon'] ?>" class="w-6 h-6 mr-3"></i>
-              <span class="text-lg font-bold uppercase tracking-wide"><?= $style['label'] ?></span>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-8 relative z-10">
+            <div
+              class="flex-shrink-0 w-24 h-24 rounded-[2rem] flex items-center justify-center border-4 border-white shadow-xl <?= $style['color'] ?>">
+              <i data-lucide="<?= $style['icon'] ?>" class="w-10 h-10 stroke-[2.5px]"></i>
             </div>
-            <div class="text-sm text-slate-500">
-              <p>Terakhir diperbarui:</p>
-              <p class="font-medium text-slate-800">
-                <?= date('d F Y, H:i', strtotime($order->updated_at ?? $order->order_date)) ?> WIB</p>
+            <div>
+              <p class="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-400 mb-1">Status Saat Ini</p>
+              <h2 class="text-3xl font-black text-neutral-900 tracking-tight uppercase"><?= $style['label'] ?></h2>
+              <p class="text-sm font-medium text-neutral-500 mt-2 flex items-center gap-2">
+                <i data-lucide="calendar" class="w-4 h-4"></i>
+                Update: <?= date('d F Y, H:i', strtotime($order->updated_at ?? $order->order_date)) ?> WIB
+              </p>
             </div>
           </div>
         </div>
 
-        <!-- CARD 2: TIMELINE PERJALANAN -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
-          <h2 class="text-lg font-bold text-slate-900 mb-6 pb-2 border-b border-slate-100 flex items-center gap-2">
-            <i data-lucide="git-commit" class="w-5 h-5 text-indigo-500"></i> Perjalanan Paket
+        <div
+          class="bg-white rounded-[2.5rem] shadow-card border border-neutral-100 p-8 md:p-12 relative overflow-hidden">
+          <h2 class="font-display text-xl font-black text-neutral-900 mb-10 flex items-center gap-3">
+            <i data-lucide="milestone" class="w-6 h-6 text-primary-500"></i> Log Perjalanan
           </h2>
 
-          <div class="relative pl-2">
-            <!-- Garis Vertikal -->
-            <div class="absolute left-[11px] top-2 bottom-4 w-0.5 bg-slate-200"></div>
+          <div class="relative ml-4">
+            <div class="absolute left-[15px] top-2 bottom-4 w-[3px] bg-neutral-100"></div>
 
-            <!-- 1. Pesanan Dibuat -->
-            <div class="relative flex gap-6 pb-8 group">
+            <div class="relative flex gap-8 pb-10 group">
               <div
-                class="relative z-10 flex items-center justify-center w-6 h-6 bg-indigo-600 rounded-full ring-4 ring-white shrink-0">
-                <i data-lucide="check" class="w-3 h-3 text-white"></i>
+                class="relative z-10 flex items-center justify-center w-8 h-8 bg-leaf-500 rounded-full ring-8 ring-white shrink-0 shadow-lg">
+                <i data-lucide="check" class="w-4 h-4 text-white stroke-[3]"></i>
               </div>
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Pesanan Dibuat</h3>
-                <p class="text-xs text-slate-500 mt-1">Pesanan berhasil masuk ke sistem kami.</p>
-                <time
-                  class="text-xs font-mono text-slate-400 mt-1 block"><?= date('d M Y, H:i', strtotime($order->order_date)) ?></time>
+                <h3 class="text-sm font-black text-neutral-900 uppercase tracking-widest">Pesanan Dibuat</h3>
+                <p class="text-xs font-medium text-neutral-400 mt-1">Kami telah menerima data pesananmu.</p>
+                <span
+                  class="inline-block mt-2 font-mono text-[10px] font-bold text-neutral-400 bg-neutral-50 px-2 py-1 rounded"><?= date('d M Y, H:i', strtotime($order->order_date)) ?></span>
               </div>
             </div>
 
-            <!-- 2. Konfirmasi -->
-            <div class="relative flex gap-6 pb-8 group">
+            <div class="relative flex gap-8 pb-10 group">
               <div
-                class="relative z-10 flex items-center justify-center w-6 h-6 rounded-full ring-4 ring-white shrink-0 
-                                <?= ($current_status != 'pending' && $current_status != 'cancelled') ? 'bg-indigo-600' : 'bg-slate-200' ?>">
-                <i data-lucide="<?= ($current_status != 'pending' && $current_status != 'cancelled') ? 'check' : 'circle' ?>"
-                  class="w-3 h-3 text-white"></i>
+                class="relative z-10 flex items-center justify-center w-8 h-8 rounded-full ring-8 ring-white shrink-0 shadow-lg <?= ($current_status != 'pending' && $current_status != 'cancelled') ? 'bg-leaf-500' : 'bg-neutral-200 shadow-none' ?>">
+                <i data-lucide="<?= ($current_status != 'pending' && $current_status != 'cancelled') ? 'check' : 'shield-ellipsis' ?>"
+                  class="w-4 h-4 text-white stroke-[3]"></i>
               </div>
               <div>
                 <h3
-                  class="text-sm font-bold <?= ($current_status != 'pending') ? 'text-slate-900' : 'text-slate-400' ?>">
+                  class="text-sm font-black <?= ($current_status != 'pending') ? 'text-neutral-900' : 'text-neutral-300' ?> uppercase tracking-widest">
                   Verifikasi Pembayaran</h3>
-                <p class="text-xs text-slate-500 mt-1">Pembayaran sedang/telah diverifikasi oleh admin.</p>
+                <p class="text-xs font-medium text-neutral-400 mt-1">Dana kamu sedang/telah kami cek di sistem.</p>
               </div>
             </div>
 
-            <!-- 3. Diproses -->
-            <div class="relative flex gap-6 pb-8 group">
+            <div class="relative flex gap-8 pb-10 group">
               <div
-                class="relative z-10 flex items-center justify-center w-6 h-6 rounded-full ring-4 ring-white shrink-0 
-                                <?= ($current_status == 'processing' || $current_status == 'shipped' || $current_status == 'completed') ? 'bg-indigo-600' : 'bg-slate-200' ?>">
-                <i data-lucide="package" class="w-3 h-3 text-white"></i>
+                class="relative z-10 flex items-center justify-center w-8 h-8 rounded-full ring-8 ring-white shrink-0 shadow-lg <?= (in_array($current_status, ['processing', 'shipped', 'completed'])) ? 'bg-primary-500' : 'bg-neutral-200 shadow-none' ?>">
+                <i data-lucide="flame" class="w-4 h-4 text-white stroke-[2.5]"></i>
               </div>
               <div>
                 <h3
-                  class="text-sm font-bold <?= ($current_status == 'processing' || $current_status == 'shipped' || $current_status == 'completed') ? 'text-slate-900' : 'text-slate-400' ?>">
-                  Diproses & Dikemas</h3>
-                <p class="text-xs text-slate-500 mt-1">Tim gudang menyiapkan barang Anda.</p>
+                  class="text-sm font-black <?= (in_array($current_status, ['processing', 'shipped', 'completed'])) ? 'text-neutral-900' : 'text-neutral-300' ?> uppercase tracking-widest">
+                  Sedang Disiapkan</h3>
+                <p class="text-xs font-medium text-neutral-400 mt-1">Keripikmu sedang dalam proses pengemasan premium.
+                </p>
               </div>
             </div>
 
-            <!-- 4. Dikirim -->
-            <div class="relative flex gap-6 pb-8 group">
+            <div class="relative flex gap-8 pb-10 group">
               <div
-                class="relative z-10 flex items-center justify-center w-6 h-6 rounded-full ring-4 ring-white shrink-0 
-                                <?= ($current_status == 'shipped' || $current_status == 'completed') ? 'bg-indigo-600' : 'bg-slate-200' ?>">
-                <i data-lucide="truck" class="w-3 h-3 text-white"></i>
+                class="relative z-10 flex items-center justify-center w-8 h-8 rounded-full ring-8 ring-white shrink-0 shadow-lg <?= (in_array($current_status, ['shipped', 'completed'])) ? 'bg-primary-500' : 'bg-neutral-200 shadow-none' ?>">
+                <i data-lucide="truck" class="w-4 h-4 text-white"></i>
               </div>
-              <div>
+              <div class="flex-grow">
                 <h3
-                  class="text-sm font-bold <?= ($current_status == 'shipped' || $current_status == 'completed') ? 'text-slate-900' : 'text-slate-400' ?>">
+                  class="text-sm font-black <?= (in_array($current_status, ['shipped', 'completed'])) ? 'text-neutral-900' : 'text-neutral-300' ?> uppercase tracking-widest">
                   Dalam Pengiriman</h3>
-                <p class="text-xs text-slate-500 mt-1">Paket diserahkan ke kurir logistik.</p>
+                <p class="text-xs font-medium text-neutral-400 mt-1">Paket sudah diserahkan ke kurir logistik.</p>
                 <?php if(($current_status == 'shipped' || $current_status == 'completed') && !empty($order->tracking_number)): ?>
-                <div class="mt-2 inline-flex items-center px-3 py-1.5 bg-indigo-50 border border-indigo-100 rounded-lg">
-                  <span class="text-xs text-slate-500 mr-2">No. Resi:</span>
-                  <span
-                    class="text-sm font-mono font-bold text-indigo-700 select-all"><?= $order->tracking_number ?></span>
-                  <i data-lucide="copy" class="w-3 h-3 ml-2 text-indigo-400 cursor-pointer hover:text-indigo-600"></i>
+                <div
+                  class="mt-4 inline-flex flex-wrap items-center gap-3 p-3 bg-primary-50 border border-primary-100 rounded-2xl">
+                  <span class="text-[10px] font-black text-primary-400 uppercase tracking-widest">No. Resi:</span>
+                  <span class="text-sm font-mono font-black text-primary-700 select-all tracking-wider"
+                    id="tracking_no"><?= $order->tracking_number ?></span>
+                  <button onclick="copyToClipboard('tracking_no')"
+                    class="p-1.5 bg-white rounded-lg text-primary-500 hover:text-primary-700 transition-all border border-primary-100 shadow-sm">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  </button>
                 </div>
                 <?php endif; ?>
               </div>
             </div>
 
-            <!-- 5. Selesai -->
-            <div class="relative flex gap-6 group">
-              <div class="relative z-10 flex items-center justify-center w-6 h-6 rounded-full ring-4 ring-white shrink-0 
-                                <?= ($current_status == 'completed') ? 'bg-emerald-500' : 'bg-slate-200' ?>">
-                <i data-lucide="home" class="w-3 h-3 text-white"></i>
+            <div class="relative flex gap-8 group">
+              <div
+                class="relative z-10 flex items-center justify-center w-8 h-8 rounded-full ring-8 ring-white shrink-0 shadow-lg <?= ($current_status == 'completed') ? 'bg-leaf-500' : 'bg-neutral-200 shadow-none' ?>">
+                <i data-lucide="package-check" class="w-4 h-4 text-white"></i>
               </div>
               <div>
                 <h3
-                  class="text-sm font-bold <?= ($current_status == 'completed') ? 'text-slate-900' : 'text-slate-400' ?>">
-                  Pesanan Selesai</h3>
-                <p class="text-xs text-slate-500 mt-1">Paket telah diterima dengan baik.</p>
+                  class="text-sm font-black <?= ($current_status == 'completed') ? 'text-neutral-900' : 'text-neutral-300' ?> uppercase tracking-widest">
+                  Selesai</h3>
+                <p class="text-xs font-medium text-neutral-400 mt-1">Semoga keripiknya nikmat sampai gigitan terakhir!
+                </p>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- CARD 3: DETAIL ITEM -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
-            <h2 class="font-bold text-slate-800 flex items-center gap-2">
-              <i data-lucide="shopping-bag" class="w-4 h-4 text-indigo-500"></i> Barang yang Dibeli
-            </h2>
-          </div>
-          <div class="divide-y divide-slate-100">
-            <?php foreach($items as $item): ?>
-            <div class="p-6 flex items-start gap-4">
-              <div
-                class="w-16 h-16 bg-slate-100 rounded-lg border border-slate-200 flex-shrink-0 flex items-center justify-center text-slate-400 overflow-hidden">
-                <!-- Placeholder jika tidak ada gambar di array items, bisa disesuaikan -->
-                <i data-lucide="image" class="w-6 h-6"></i>
-              </div>
-              <div class="flex-1">
-                <div class="flex justify-between items-start">
-                  <div>
-                    <h4 class="text-sm font-bold text-slate-900"><?= $item->product_name ?></h4>
-                    <p class="text-xs text-slate-500 mt-1">Jumlah: <?= $item->quantity ?> pcs</p>
-                  </div>
-                  <p class="text-sm font-bold text-slate-900 font-mono">
-                    Rp <?= number_format($item->subtotal, 0, ',', '.') ?>
-                  </p>
-                </div>
-              </div>
-            </div>
-            <?php endforeach; ?>
-          </div>
-        </div>
-
       </div>
 
-      <!-- KOLOM KANAN: INFO PENGIRIMAN & BIAYA -->
-      <div class="lg:col-span-1 space-y-6">
+      <div class="lg:col-span-4 space-y-6">
 
-        <!-- CARD: ALAMAT -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-          <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-            <i data-lucide="map-pin" class="w-4 h-4 text-indigo-500"></i> Info Pengiriman
+        <div class="bg-white rounded-[2rem] shadow-card border border-neutral-100 p-8 relative overflow-hidden">
+          <div class="absolute -right-6 -bottom-6 text-neutral-50 transform -rotate-12 pointer-events-none">
+            <i data-lucide="map-pin" class="w-32 h-32"></i>
+          </div>
+          <h2 class="text-[10px] font-black text-neutral-400 uppercase tracking-[0.3em] mb-6 flex items-center gap-2">
+            <i data-lucide="map-pin" class="w-4 h-4 text-primary-500"></i> Tujuan Kirim
           </h2>
-
-          <div class="space-y-4">
+          <div class="relative z-10 space-y-4">
             <div>
-              <p class="text-xs text-slate-400 font-bold uppercase">Penerima</p>
-              <p class="text-sm font-bold text-slate-800"><?= $order->customer_name ?></p>
-              <p class="text-xs text-slate-500"><?= $order->customer_email ?></p>
-              <p class="text-xs text-slate-500"><?= $order->customer_phone ?></p>
+              <p class="font-black text-neutral-900 text-lg tracking-tight"><?= $order->customer_name ?></p>
+              <p class="text-xs font-bold text-neutral-400 mt-1"><?= $order->customer_phone ?></p>
             </div>
-            <div>
-              <p class="text-xs text-slate-400 font-bold uppercase">Alamat Tujuan</p>
-              <p class="text-sm text-slate-600 leading-relaxed mt-1 bg-slate-50 p-3 rounded-lg border border-slate-100">
+            <div class="bg-neutral-50 p-4 rounded-2xl border border-neutral-100">
+              <p class="text-xs text-neutral-600 leading-relaxed italic font-medium">
                 <?= nl2br($order->customer_address) ?>
               </p>
             </div>
           </div>
         </div>
 
-        <!-- CARD: RINGKASAN BIAYA -->
-        <div class="bg-indigo-50 rounded-2xl shadow-sm border border-indigo-100 p-6">
-          <h2 class="text-sm font-bold text-indigo-900 uppercase tracking-wider mb-4 border-b border-indigo-200 pb-2">
-            Ringkasan Biaya
-          </h2>
+        <div class="bg-neutral-900 text-white rounded-[2rem] shadow-2xl p-8 relative overflow-hidden">
+          <div class="absolute -top-12 -left-12 w-24 h-24 bg-primary-600/20 rounded-full blur-2xl"></div>
 
-          <div class="space-y-3 text-sm mb-4">
-            <div class="flex justify-between text-indigo-800/70">
-              <span>Total Harga Produk</span>
-              <!-- Hitung manual subtotal jika tidak ada di variabel order -->
-              <span>Rp <?= number_format($order->total_amount - $order->shipping_cost, 0, ',', '.') ?></span>
+          <h2
+            class="text-[10px] font-black text-primary-400 uppercase tracking-[0.3em] mb-8 border-b border-white/10 pb-4">
+            Ringkasan Biaya</h2>
+
+          <div class="space-y-4 text-xs mb-8">
+            <?php foreach($items as $item): ?>
+            <div class="flex justify-between gap-4">
+              <span class="text-neutral-400 flex-grow font-medium"><?= $item->quantity ?>x
+                <?= $item->product_name ?></span>
+              <span class="font-bold text-white whitespace-nowrap">Rp
+                <?= number_format($item->subtotal, 0, ',', '.') ?></span>
             </div>
-            <div class="flex justify-between text-indigo-800/70">
-              <span>Ongkos Kirim</span>
-              <span>Rp <?= number_format($order->shipping_cost, 0, ',', '.') ?></span>
+            <?php endforeach; ?>
+
+            <div class="flex justify-between pt-4 border-t border-white/5">
+              <span class="text-neutral-400 font-medium">Ongkos Kirim</span>
+              <span
+                class="font-bold text-leaf-400"><?= $order->shipping_cost > 0 ? 'Rp ' . number_format($order->shipping_cost, 0, ',', '.') : 'GRATIS' ?></span>
             </div>
-            <div class="flex justify-between text-indigo-800/70">
-              <span>Metode Bayar</span>
-              <span class="font-bold uppercase"><?= $order->payment_method ?></span>
+            <div class="flex justify-between">
+              <span class="text-neutral-400 font-medium">Metode Bayar</span>
+              <span class="font-black uppercase tracking-widest text-primary-400"><?= $order->payment_method ?></span>
             </div>
           </div>
 
-          <div class="pt-4 border-t border-dashed border-indigo-200 flex justify-between items-end">
-            <span class="text-sm font-bold text-indigo-900">Total Tagihan</span>
-            <span class="text-xl font-extrabold text-indigo-700">Rp
+          <div class="bg-white/5 p-5 rounded-2xl border border-white/10">
+            <span class="block text-[10px] font-black text-neutral-400 uppercase tracking-widest mb-1">Total
+              Tagihan</span>
+            <span class="text-2xl font-display font-black text-primary-400 tracking-tighter">Rp
               <?= number_format($order->total_amount, 0, ',', '.') ?></span>
           </div>
         </div>
 
-        <!-- BANTUAN -->
-        <div class="text-center">
-          <p class="text-xs text-slate-400 mb-2">Ada masalah dengan pesanan ini?</p>
-          <a href="https://wa.me/628123456789" target="_blank"
-            class="inline-flex items-center text-sm font-bold text-indigo-600 hover:text-indigo-800 hover:underline">
-            <i data-lucide="message-circle" class="w-4 h-4 mr-1"></i> Hubungi Admin
+        <div class="text-center p-6 bg-primary-50 rounded-3xl border border-primary-100">
+          <p class="text-[10px] font-black text-primary-600 uppercase tracking-widest mb-3">Ada Kendala?</p>
+          <a href="https://wa.me/<?= $settings->contact_phone ?? '628123456789' ?>" target="_blank"
+            class="flex items-center justify-center gap-2 text-sm font-black text-neutral-900 hover:text-primary-600 transition-colors">
+            <i data-lucide="message-square" class="w-5 h-5 fill-primary-600/10"></i> Hubungi Tim Support
           </a>
         </div>
 
       </div>
-
     </div>
   </div>
-</div>
+</main>
 
 <script>
-if (typeof lucide !== 'undefined') {
-  lucide.createIcons();
+document.addEventListener("DOMContentLoaded", function() {
+  if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+  }
+});
+
+function copyToClipboard(id) {
+  const text = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    alert("Nomor Resi disalin! ✨");
+  });
 }
 </script>
